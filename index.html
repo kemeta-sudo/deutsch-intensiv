@@ -96,6 +96,8 @@ input[type=number]{font:inherit;padding:8px;border-radius:8px;border:1px solid v
 .tile.hot{border-color:var(--signink);background:var(--sign);color:var(--signink);box-shadow:0 3px 0 var(--signink)}
 .tile.hot small{color:var(--signink)}
 .tile.tsm{padding:8px 12px;margin-top:8px;gap:10px}.tile.tsm .ic{font-size:19px;width:24px}.tile.tsm b{font-size:15px}.tile.tsm small{font-size:12.5px}
+.tile.tbig{padding:21px 16px;margin-top:10px;gap:14px}.tile.tbig .ic{font-size:32px;width:38px}.tile.tbig b{font-size:19px}.tile.tbig small{font-size:15px}
+.imod{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:60;padding:18px}.imb{background:var(--sf);color:var(--ink);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:85vh;overflow:auto}
 .mhead{margin:16px 0 2px;font:700 18px var(--disp);color:var(--ink)}
 .lsel{display:flex;gap:14px;margin:10px 0 0 3px;flex-wrap:wrap}.lsel .plate{cursor:pointer;opacity:.55;font-size:20px}.lsel .plate.on{opacity:1;transform:scale(1.08)}
 .lsh{padding:12px 14px 10px}.lsh b{display:block;font-family:var(--disp);font-size:19px;line-height:1.2}.lsh small{font-size:13.5px}
@@ -1602,7 +1604,7 @@ function hudHtml(){
   return`<div class="hud"><b>Deutsch Intensiv</b><span class="chips"><span class="chip" title="Jours d’affilée">🔥 ${streak()}</span><span class="chip ${S.xp>=100000?"big":""}" title="Points gagnés">⭐ ${fmtN(S.xp)} XP</span></span></div>
   <p class="hello">${hello()}</p>
   <div class="goal ${dx>=S.set.goal?"hit":""}"><div class="gl"><span>${dx>=S.set.goal?"🎯 Objectif du jour atteint":"Objectif du jour"}</span><span>${fmtN(dx)} / ${fmtN(S.set.goal)} XP</span></div><div class="gbar"><i style="width:${Math.min(100,dx/S.set.goal*100)}%"></i></div></div>
-  ${INSTALL?`<button class="tile" id="inst"><span class="ic">📲</span><span><b>Installer l’application</b><small>Une icône sur l’écran d’accueil, en plein écran, utilisable hors ligne.</small></span></button>`:""}
+  ${!isInstalled()?`<button class="tile" id="inst"><span class="ic">📲</span><span><b>Installer l’application</b><small>Une icône sur l’écran d’accueil, en plein écran, utilisable hors ligne.</small></span></button>`:""}
   <button class="tile ${due.length?"hot":""}" id="rev" ${due.length?"":"disabled"}><span class="ic">🔁</span><span><b>${due.length?"Révisions du jour":"Aucune révision pour l’instant"}</b><small>${due.length?nb(due.length,"élément")+" à revoir avant de l’oublier":"Ce que tu as appris reviendra ici au bon moment."}</small></span></button>`;
 }
 function home(){
@@ -1666,7 +1668,7 @@ function train(){
   const L=ls.find(x=>x.id===S.topen)||ls.find(x=>pct(x.items)<100)||ls[0],W=wordsOf(L);
   A.innerHTML=`<h2>S’entraîner</h2><p class="mu sm" style="margin:4px 0 0">Des ateliers libres pour chaque compétence.</p>
   <button class="tile tsm ${due.length?"hot":""}" id="rev" ${due.length?"":"disabled"}><span class="ic">🔁</span><span><b>Révisions du jour</b><small>${due.length?nb(due.length,"élément")+" à revoir":"Rien à revoir pour l’instant"}</small></span></button>
-  <button class="tile tsm" id="weak" ${weak.length?"":"disabled"}><span class="ic">🎯</span><span><b>Points faibles</b><small>${weak.length?nb(weak.length,"élément")+" où tu t’es trompé":"Aucune erreur enregistrée"}</small></span></button>
+  <button class="tile tbig" id="weak" ${weak.length?"":"disabled"}><span class="ic">🎯</span><span><b>Points faibles</b><small>${weak.length?nb(weak.length,"élément")+" où tu t’es trompé":"Aucune erreur enregistrée"}</small></span></button>
   <div class="row" style="margin-top:20px"><span class="shield ${LV.kind} sm">${LV.code}</span><b class="grow" style="font-family:var(--disp);font-size:20px">Ateliers par module</b></div>
   <div class="mods" role="group" aria-label="Choisir un module">${LV.mods.map(x=>`<button data-md="${x.n}" style="${modCss(x.n)}" class="${x.n===m.n?"on":""}" aria-pressed="${x.n===m.n}" aria-label="Module ${x.n}">${x.n}</button>`).join("")}</div>
   <p class="mhead">Module ${m.n} · ${esc(m.title)}</p><p class="mu sm" style="margin:0">Choisis une leçon</p>
@@ -1875,15 +1877,45 @@ function progress(){
   };
 }
 
+/* ---------- installation : directe dans Chrome, Edge, Samsung Internet ; sinon, les étapes du navigateur ---------- */
+const isStandalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone===true}catch(e){return false}};
+const isInstalled=()=>isStandalone()||!!S.set.inst;
+function browserKind(){const u=navigator.userAgent||"",ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);
+  if(ios)return"ios";if(/SamsungBrowser/.test(u))return"samsung";if(/Firefox|FxiOS/.test(u))return/Android/.test(u)?"ffa":"ff";if(/Edg\//.test(u))return"edge";if(/OPR\//.test(u))return"opera";
+  if(/Safari/.test(u)&&!/Chrome|Chromium|CriOS/.test(u))return"safari";if(/Chrome|Chromium|CriOS/.test(u))return/Android/.test(u)?"chromea":"chrome";return"other"}
+const INSTEPS={
+  ios:["Ouvre ce site dans Safari.","Touche le bouton Partager (le carré avec une flèche vers le haut), en bas de l’écran.","Choisis « Sur l’écran d’accueil », puis « Ajouter »."],
+  safari:["Dans la barre de menu de Safari, ouvre « Fichier ».","Choisis « Ajouter au Dock », puis confirme."],
+  chromea:["Touche le menu ⋮ en haut à droite de Chrome.","Choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».","Confirme avec « Installer »."],
+  chrome:["Clique sur l’icône d’installation à droite de la barre d’adresse (un écran avec une flèche), ou ouvre le menu ⋮.","Choisis « Installer Deutsch Intensiv », puis confirme."],
+  edge:["Ouvre le menu … en haut à droite d’Edge.","Choisis « Applications », puis « Installer ce site en tant qu’application »."],
+  samsung:["Touche le menu ☰ en bas à droite.","Choisis « Ajouter la page à », puis « Écran d’accueil »."],
+  opera:["Ouvre le menu d’Opera.","Choisis « Ajouter à l’écran d’accueil »."],
+  ffa:["Touche le menu ⋮ de Firefox.","Choisis « Installer » ou « Ajouter à l’écran d’accueil »."],
+  ff:["Firefox sur ordinateur ne sait pas installer d’application web.","Ouvre ce site dans Chrome ou Edge, puis installe-le depuis ce navigateur."],
+  other:["Ouvre le menu de ton navigateur.","Cherche « Installer », « Ajouter à l’écran d’accueil » ou « Ajouter au Dock ».","Si tu ne le trouves pas, ouvre ce site dans Chrome, Edge ou Safari."]};
+const BNAME={ios:"Safari sur iPhone ou iPad",safari:"Safari sur Mac",chromea:"Chrome sur Android",chrome:"Chrome",edge:"Edge",samsung:"Samsung Internet",opera:"Opera",ffa:"Firefox sur Android",ff:"Firefox",other:"ton navigateur"};
+function installNow(){
+  if(INSTALL){const p=INSTALL;INSTALL=null;p.prompt();p.userChoice.then(r=>{if(r&&r.outcome==="accepted"){S.set.inst=1;save()}if((VIEW==="home"||VIEW==="help")&&!RUN&&!T)go(VIEW)}).catch(()=>{});return}
+  const k=browserKind(),done=isInstalled();
+  M_open(`<h3 style="margin:0 0 8px">${done?"Application déjà installée":"Installer l’application"}</h3>
+   ${done?`<p class="mu" style="margin:0 0 10px">Deutsch Intensiv est déjà installée sur cet appareil : ouvre-la depuis son icône sur l’écran d’accueil. Pour l’installer sur un autre appareil, voici les étapes.</p>`:""}
+   <p style="margin:0 0 6px"><b>Avec ${BNAME[k]} :</b></p><ol style="margin:0 0 12px;padding-left:22px">${INSTEPS[k].map(x=>`<li style="margin:4px 0">${x}</li>`).join("")}</ol>
+   <p class="mu sm" style="margin:0">Une fois installée, l’application a son icône, s’ouvre en plein écran et fonctionne hors ligne (sauf le micro).</p>`);
+}
+function M_open(html){let o=document.getElementById("imod");if(o)o.remove();o=document.createElement("div");o.id="imod";o.className="imod";
+  o.innerHTML=`<div class="imb" role="dialog" aria-modal="true">${html}<button class="btn" id="imok" style="margin-top:14px">J’ai compris</button></div>`;document.body.appendChild(o);
+  const close=()=>o.remove();o.querySelector("#imok").onclick=close;o.onclick=e=>{if(e.target===o)close()}}
 function help(){
   const rows=[["🧭","Apprendre","Choisis un niveau, un module, puis une leçon. Chaque leçon est découpée en unités : lis le mémo, puis lance une série de quelques minutes. Tout est libre, dans l’ordre que tu veux."],
     ["🎯","Les exercices","Relier, choisir, écouter, construire, traduire, écrire, prononcer. Chaque réponse est notée. Une erreur revient un peu plus loin, jusqu’à ce que tu la corriges."],
     ["🎤","Le micro","Touche le micro pour répéter une phrase ou dicter une réponse : l’application écrit ce qu’elle entend et te note. Il faut Chrome et une connexion internet."],
     ["🔁","Révisions du jour","Ce que tu as appris revient au bon moment, juste avant l’oubli. Fais-les chaque jour : c’est ce qui fixe la mémoire."],
-    ["💪","S’entraîner","Pour chaque leçon : tous les mots dans les deux sens, écouter, parler, grammaire et phrases, puis le test noté comme dans le cahier."],
-    ["📈","Progrès","Tes XP, ta série de jours, ton objectif quotidien, ce que tu maîtrises vraiment et une sauvegarde de ta progression."],
-    ["📲","Installer","Avec « Installer l’application », tu as une icône sur l’écran d’accueil et l’application fonctionne hors ligne, sauf le micro."]];
-  A.innerHTML=`<button class="back" id="back">← Retour</button><h2 style="margin-top:8px">Comment utiliser Deutsch Intensiv</h2>${rows.map(([ic,t,d])=>`<div class="panel" style="margin:12px 0"><div class="row" style="align-items:flex-start"><span style="font-size:26px;flex:none;width:36px">${ic}</span><div class="grow"><b style="font-family:var(--disp);font-size:19px">${t}</b><p class="mu" style="margin:4px 0 0">${d}</p></div></div></div>`).join("")}<div class="panel" style="margin:12px 0;border-left:6px solid var(--sign)"><div class="row" style="align-items:flex-start"><span style="font-size:26px;flex:none;width:36px">⌨️</span><div class="grow"><b style="font-family:var(--disp);font-size:19px">Important : ajoute l’allemand à ton clavier</b><p class="mu" style="margin:4px 0 10px">Pour écrire ä, ö, ü, ß facilement et éviter que le correcteur français ne déforme tes réponses, ajoute la langue allemande dans les réglages de ton clavier.</p><button class="btn sec" id="kb">Voir comment faire, étape par étape</button></div></div></div><button class="btn" id="go">Commencer</button>`;
+    ["💪","S’entraîner","Pour chaque leçon : tous les mots dans les deux sens, traduire, grammaire, verbes, parler, écouter, puis le test d’entraînement."],
+    ["📈","Progrès","Tes XP, ta série de jours, ton objectif quotidien, ce que tu maîtrises vraiment et une sauvegarde de ta progression."]];
+  A.innerHTML=`<button class="back" id="back">← Retour</button><h2 style="margin-top:8px">Comment utiliser Deutsch Intensiv</h2>
+  <div class="panel" style="margin:12px 0;border-left:6px solid var(--sign)"><div class="row" style="align-items:flex-start"><span style="font-size:26px;flex:none;width:36px">📲</span><div class="grow"><b style="font-family:var(--disp);font-size:19px">Installer l’application</b><p class="mu" style="margin:4px 0 10px">${isInstalled()?"L’application est déjà installée sur cet appareil. Tu peux aussi l’installer sur un autre appareil : ":""}Une icône sur l’écran d’accueil, en plein écran, et l’application fonctionne hors ligne, sauf le micro. Dans Chrome, Edge ou Samsung Internet, l’installation se fait directement ; dans Safari ou Firefox, le bouton t’indique les étapes.</p><button class="btn sec instbtn">📲 Installer l’application</button></div></div></div>
+  ${rows.map(([ic,t,d])=>`<div class="panel" style="margin:12px 0"><div class="row" style="align-items:flex-start"><span style="font-size:26px;flex:none;width:36px">${ic}</span><div class="grow"><b style="font-family:var(--disp);font-size:19px">${t}</b><p class="mu" style="margin:4px 0 0">${d}</p></div></div></div>`).join("")}<div class="panel" style="margin:12px 0;border-left:6px solid var(--sign)"><div class="row" style="align-items:flex-start"><span style="font-size:26px;flex:none;width:36px">⌨️</span><div class="grow"><b style="font-family:var(--disp);font-size:19px">Important : ajoute l’allemand à ton clavier</b><p class="mu" style="margin:4px 0 10px">Pour écrire ä, ö, ü, ß facilement et éviter que le correcteur français ne déforme tes réponses, ajoute la langue allemande dans les réglages de ton clavier.</p><button class="btn sec" id="kb">Voir comment faire, étape par étape</button></div></div></div><button class="btn" id="go">Commencer</button>`;
   $("#back").onclick=$("#go").onclick=()=>go("home");$("#kb").onclick=()=>go("kbd");
 }
 /* touche Retour du téléphone : remonte d'un écran au lieu de fermer l'application */
@@ -2545,9 +2577,11 @@ function finishTest(){
 
 if(SOLO){
   try{history.replaceState({di:"root"},"");history.pushState({di:"trap"},"");window.addEventListener("popstate",()=>{if(goBack()){try{history.pushState({di:"trap"},"")}catch(e){}}else history.back()})}catch(e){}
-  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();INSTALL=e;if(VIEW==="home"&&!RUN&&!T)go("home")});
-  window.addEventListener("appinstalled",()=>{INSTALL=null;if(VIEW==="home"&&!RUN&&!T)go("home")});
-  document.addEventListener("click",e=>{if(e.target.closest("#inst")&&INSTALL){const p=INSTALL;INSTALL=null;p.prompt();p.userChoice.then(()=>{if(VIEW==="home"&&!RUN&&!T)go("home")}).catch(()=>{})}});
+  /* le navigateur propose l'installation : l'application n'est donc pas installée */
+  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();INSTALL=e;if(S.set.inst){S.set.inst=0;save()}if((VIEW==="home"||VIEW==="help")&&!RUN&&!T)go(VIEW)});
+  window.addEventListener("appinstalled",()=>{INSTALL=null;S.set.inst=1;save();if(VIEW==="home"&&!RUN&&!T)go("home")});
+  if(isStandalone()&&!S.set.inst){S.set.inst=1;save()}
+  document.addEventListener("click",e=>{if(e.target.closest("#inst,.instbtn"))installNow()});
   if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol))window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 }

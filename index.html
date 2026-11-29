@@ -100,6 +100,7 @@ input[type=number]{font:inherit;padding:8px;border-radius:8px;border:1px solid v
 .tile.tinst{padding:9px 12px;gap:10px}.tile.tinst .ic{font-size:23px;width:28px}.tile.tinst b{font-size:19px}
 .ilink{background:none;border:0;padding:0;font:700 19px var(--disp);color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;cursor:pointer;text-align:left}
 .imod{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:60;padding:18px}.imb{background:var(--sf);color:var(--ink);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:85vh;overflow:auto}
+details.ig{border-top:1px solid var(--ln);padding:10px 0 2px}details.ig summary{cursor:pointer;font-weight:700;list-style:revert}
 .mhead{margin:16px 0 2px;font:700 18px var(--disp);color:var(--ink)}
 .lsel{display:flex;gap:14px;margin:10px 0 0 3px;flex-wrap:wrap}.lsel .plate{cursor:pointer;opacity:.55;font-size:20px}.lsel .plate.on{opacity:1;transform:scale(1.08)}
 .lsh{padding:12px 14px 10px}.lsh b{display:block;font-family:var(--disp);font-size:19px;line-height:1.2}.lsh small{font-size:13.5px}
@@ -1883,27 +1884,45 @@ function progress(){
 const isStandalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone===true}catch(e){return false}};
 const isInstalled=()=>isStandalone()||!!S.set.inst;
 function browserKind(){const u=navigator.userAgent||"",ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);
-  if(ios)return"ios";if(/SamsungBrowser/.test(u))return"samsung";if(/Firefox|FxiOS/.test(u))return/Android/.test(u)?"ffa":"ff";if(/Edg\//.test(u))return"edge";if(/OPR\//.test(u))return"opera";
-  if(/Safari/.test(u)&&!/Chrome|Chromium|CriOS/.test(u))return"safari";if(/Chrome|Chromium|CriOS/.test(u))return/Android/.test(u)?"chromea":"chrome";return"other"}
+  if(/FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|TikTok|; wv\)/.test(u))return ios?"appi":"appa";
+  if(ios)return/CriOS/.test(u)?"iosc":/FxiOS/.test(u)?"iosf":/EdgiOS/.test(u)?"iose":"ios";
+  if(/SamsungBrowser/.test(u))return"samsung";if(/Firefox/.test(u))return/Android/.test(u)?"ffa":"ff";if(/Edg[A]?\//.test(u))return/Android/.test(u)?"edgea":"edge";if(/OPR\//.test(u))return"opera";
+  if(/Safari/.test(u)&&!/Chrome|Chromium/.test(u))return"safari";if(/Chrome|Chromium/.test(u))return/Android/.test(u)?"chromea":"chrome";return"other"}
+const URL_APP="https://kemeta-sudo.github.io/deutsch-intensiv/";
 const INSTEPS={
-  ios:["Ouvre ce site dans Safari.","Touche le bouton Partager (le carré avec une flèche vers le haut), en bas de l’écran.","Choisis « Sur l’écran d’accueil », puis « Ajouter »."],
-  safari:["Dans la barre de menu de Safari, ouvre « Fichier ».","Choisis « Ajouter au Dock », puis confirme."],
-  chromea:["Touche le menu ⋮ en haut à droite de Chrome.","Choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».","Confirme avec « Installer »."],
-  chrome:["Clique sur l’icône d’installation à droite de la barre d’adresse (un écran avec une flèche), ou ouvre le menu ⋮.","Choisis « Installer Deutsch Intensiv », puis confirme."],
-  edge:["Ouvre le menu … en haut à droite d’Edge.","Choisis « Applications », puis « Installer ce site en tant qu’application »."],
-  samsung:["Touche le menu ☰ en bas à droite.","Choisis « Ajouter la page à », puis « Écran d’accueil »."],
-  opera:["Ouvre le menu d’Opera.","Choisis « Ajouter à l’écran d’accueil »."],
-  ffa:["Touche le menu ⋮ de Firefox.","Choisis « Installer » ou « Ajouter à l’écran d’accueil »."],
+  chromea:["Touche le menu ⋮ en haut à droite de Chrome.","Choisis « Installer l’application » (ou « Ajouter à l’écran d’accueil »).","Confirme avec « Installer » : l’icône apparaît sur ton écran d’accueil."],
+  samsung:["Touche le menu ☰ en bas à droite.","Choisis « Ajouter la page à », puis « Écran d’accueil ».","Confirme avec « Ajouter »."],
+  ffa:["Touche le menu ⋮ de Firefox (en haut ou en bas à droite).","Choisis « Installer » ou « Ajouter à l’écran d’accueil ».","Confirme avec « Ajouter »."],
+  edgea:["Touche le menu … en bas au centre d’Edge.","Choisis « Ajouter au téléphone » ou « Installer l’application ».","Confirme avec « Installer »."],
+  opera:["Touche le menu d’Opera (⋮ ou le logo O).","Choisis « Ajouter à l’écran d’accueil ».","Confirme avec « Ajouter »."],
+  ios:["Ouvre ce site dans Safari.","Touche le bouton Partager (le carré avec une flèche vers le haut), en bas de l’écran, ou en haut sur iPad.","Fais défiler et choisis « Sur l’écran d’accueil ».","Touche « Ajouter » en haut à droite."],
+  iosc:["Touche le bouton Partager (le carré avec une flèche vers le haut), à droite de la barre d’adresse.","Fais défiler et choisis « Sur l’écran d’accueil ».","Touche « Ajouter ». Si l’option n’apparaît pas, mets à jour iOS et Chrome, ou utilise Safari."],
+  iosf:["Touche le menu ☰ de Firefox, puis « Partager ».","Choisis « Sur l’écran d’accueil », puis « Ajouter ».","Si l’option n’apparaît pas, ouvre ce site dans Safari."],
+  iose:["Touche le menu … d’Edge, puis « Partager ».","Choisis « Sur l’écran d’accueil », puis « Ajouter ».","Si l’option n’apparaît pas, ouvre ce site dans Safari."],
+  chrome:["Clique sur l’icône d’installation à droite de la barre d’adresse (un écran avec une flèche vers le bas).","Ou ouvre le menu ⋮, puis « Caster, enregistrer et partager » → « Installer la page en tant qu’application ».","Confirme avec « Installer »."],
+  edge:["Clique sur l’icône d’installation dans la barre d’adresse, ou ouvre le menu ….","Choisis « Applications », puis « Installer ce site en tant qu’application ».","Confirme avec « Installer »."],
+  safari:["Dans la barre de menu de Safari, ouvre « Fichier » (macOS Sonoma ou plus récent).","Choisis « Ajouter au Dock », puis « Ajouter »."],
   ff:["Firefox sur ordinateur ne sait pas installer d’application web.","Ouvre ce site dans Chrome ou Edge, puis installe-le depuis ce navigateur."],
-  other:["Ouvre le menu de ton navigateur.","Cherche « Installer », « Ajouter à l’écran d’accueil » ou « Ajouter au Dock ».","Si tu ne le trouves pas, ouvre ce site dans Chrome, Edge ou Safari."]};
-const BNAME={ios:"Safari sur iPhone ou iPad",safari:"Safari sur Mac",chromea:"Chrome sur Android",chrome:"Chrome",edge:"Edge",samsung:"Samsung Internet",opera:"Opera",ffa:"Firefox sur Android",ff:"Firefox",other:"ton navigateur"};
+  appa:["Tu es dans le navigateur d’une application (WhatsApp, Facebook…), qui ne permet pas d’installer.","Touche le menu ⋮ et choisis « Ouvrir dans Chrome » (ou « Ouvrir dans le navigateur »).","Dans Chrome, touche ⋮ puis « Installer l’application »."],
+  appi:["Tu es dans le navigateur d’une application (WhatsApp, Facebook…), qui ne permet pas d’installer.","Touche « … » ou l’icône de boussole et choisis « Ouvrir dans Safari ».","Dans Safari, touche Partager puis « Sur l’écran d’accueil »."],
+  other:["Ouvre le menu de ton navigateur.","Cherche « Installer », « Ajouter à l’écran d’accueil » ou « Ajouter au Dock ».","Si tu ne trouves rien, ouvre ce site dans Chrome (Android, ordinateur) ou Safari (iPhone, iPad)."]};
+const BNAME={chromea:"Chrome sur Android",samsung:"Samsung Internet",ffa:"Firefox sur Android",edgea:"Edge sur Android",opera:"Opera sur Android",ios:"Safari sur iPhone ou iPad",iosc:"Chrome sur iPhone ou iPad",iosf:"Firefox sur iPhone ou iPad",iose:"Edge sur iPhone ou iPad",chrome:"Chrome sur ordinateur",edge:"Edge sur ordinateur",safari:"Safari sur Mac",ff:"Firefox sur ordinateur",appa:"le navigateur d’une application (Android)",appi:"le navigateur d’une application (iPhone)",other:"ton navigateur"};
+const IGROUPS=[["📱 Android",["chromea","samsung","ffa","edgea","opera"]],["🍏 iPhone et iPad",["ios","iosc","iosf","iose"]],["💻 Ordinateur",["chrome","edge","safari","ff"]],["💬 Lien ouvert depuis WhatsApp, Facebook…",["appa","appi"]]];
+const steps=k=>`<ol style="margin:4px 0 8px;padding-left:22px">${INSTEPS[k].map(x=>`<li style="margin:4px 0">${x}</li>`).join("")}</ol>`;
 function installNow(){
   if(INSTALL){const p=INSTALL;INSTALL=null;p.prompt();p.userChoice.then(r=>{if(r&&r.outcome==="accepted"){S.set.inst=1;save()}if((VIEW==="home"||VIEW==="help")&&!RUN&&!T)go(VIEW)}).catch(()=>{});return}
   const k=browserKind(),done=isInstalled();
   M_open(`<h3 style="margin:0 0 8px">${done?"Application déjà installée":"Installer l’application"}</h3>
-   ${done?`<p class="mu" style="margin:0 0 10px">Deutsch Intensiv est déjà installée sur cet appareil : ouvre-la depuis son icône sur l’écran d’accueil. Pour l’installer sur un autre appareil, voici les étapes.</p>`:""}
-   <p style="margin:0 0 6px"><b>Avec ${BNAME[k]} :</b></p><ol style="margin:0 0 12px;padding-left:22px">${INSTEPS[k].map(x=>`<li style="margin:4px 0">${x}</li>`).join("")}</ol>
-   <p class="mu sm" style="margin:0">Une fois installée, l’application a son icône, s’ouvre en plein écran et fonctionne hors ligne (sauf le micro).</p>`);
+   ${done?`<p class="mu" style="margin:0 0 10px">Deutsch Intensiv est déjà installée sur cet appareil : ouvre-la depuis son icône. Voici comment l’installer sur un autre appareil.</p>`:`<p class="mu" style="margin:0 0 10px">Ton navigateur ne peut pas l’installer d’un seul geste : suis ces étapes.</p>`}
+   <div class="panel" style="margin:0 0 12px;border-left:6px solid var(--sign)"><b>Sur cet appareil : ${BNAME[k]}</b>${steps(k)}</div>
+   <b style="font-family:var(--disp);font-size:17px">Autres appareils et navigateurs</b>
+   ${IGROUPS.map(([g,ks])=>`<details class="ig"><summary>${g}</summary>${ks.filter(x=>x!==k).map(x=>`<p style="margin:10px 0 0"><b>${BNAME[x][0].toUpperCase()+BNAME[x].slice(1)}</b></p>${steps(x)}`).join("")}</details>`).join("")}
+   <details class="ig"><summary>❔ L’option n’apparaît pas ?</summary><ul style="margin:8px 0;padding-left:22px">
+    <li style="margin:4px 0">Ouvre l’adresse complète dans le navigateur : <b>${URL_APP}</b></li>
+    <li style="margin:4px 0">Mets à jour ton navigateur et ton téléphone.</li>
+    <li style="margin:4px 0">Selon les navigateurs, l’option s’appelle « Installer », « Ajouter à l’écran d’accueil » ou « Sur l’écran d’accueil ».</li>
+    <li style="margin:4px 0">Si l’application est déjà installée, l’option disparaît : cherche l’icône Deutsch Intensiv sur ton écran d’accueil.</li></ul></details>
+   <p class="mu sm" style="margin:12px 0 0">Une fois installée, l’application a son icône, s’ouvre en plein écran et fonctionne hors ligne (sauf le micro).</p>`);
 }
 function M_open(html){let o=document.getElementById("imod");if(o)o.remove();o=document.createElement("div");o.id="imod";o.className="imod";
   o.innerHTML=`<div class="imb" role="dialog" aria-modal="true">${html}<button class="btn" id="imok" style="margin-top:14px">J’ai compris</button></div>`;document.body.appendChild(o);

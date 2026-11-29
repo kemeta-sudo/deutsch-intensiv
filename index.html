@@ -96,7 +96,9 @@ input[type=number]{font:inherit;padding:8px;border-radius:8px;border:1px solid v
 .tile.hot{border-color:var(--signink);background:var(--sign);color:var(--signink);box-shadow:0 3px 0 var(--signink)}
 .tile.hot small{color:var(--signink)}
 .tile.tsm{padding:8px 12px;margin-top:8px;gap:10px}.tile.tsm .ic{font-size:19px;width:24px}.tile.tsm b{font-size:15px}.tile.tsm small{font-size:12.5px}
-.tile.tbig{padding:21px 16px;margin-top:10px;gap:14px}.tile.tbig .ic{font-size:32px;width:38px}.tile.tbig b{font-size:19px}.tile.tbig small{font-size:15px}
+.tile.tbig{padding:15px 15px;margin-top:10px;gap:12px}.tile.tbig .ic{font-size:29px;width:35px}.tile.tbig b{font-size:18px}.tile.tbig small{font-size:14.5px}
+.tile.tinst{padding:8px 12px;gap:10px}.tile.tinst .ic{font-size:19px;width:24px}.tile.tinst b{font-size:15.5px}
+.ilink{background:none;border:0;padding:0;font:700 19px var(--disp);color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;cursor:pointer;text-align:left}
 .imod{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:60;padding:18px}.imb{background:var(--sf);color:var(--ink);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:85vh;overflow:auto}
 .mhead{margin:16px 0 2px;font:700 18px var(--disp);color:var(--ink)}
 .lsel{display:flex;gap:14px;margin:10px 0 0 3px;flex-wrap:wrap}.lsel .plate{cursor:pointer;opacity:.55;font-size:20px}.lsel .plate.on{opacity:1;transform:scale(1.08)}
@@ -1604,7 +1606,7 @@ function hudHtml(){
   return`<div class="hud"><b>Deutsch Intensiv</b><span class="chips"><span class="chip" title="Jours d’affilée">🔥 ${streak()}</span><span class="chip ${S.xp>=100000?"big":""}" title="Points gagnés">⭐ ${fmtN(S.xp)} XP</span></span></div>
   <p class="hello">${hello()}</p>
   <div class="goal ${dx>=S.set.goal?"hit":""}"><div class="gl"><span>${dx>=S.set.goal?"🎯 Objectif du jour atteint":"Objectif du jour"}</span><span>${fmtN(dx)} / ${fmtN(S.set.goal)} XP</span></div><div class="gbar"><i style="width:${Math.min(100,dx/S.set.goal*100)}%"></i></div></div>
-  ${!isInstalled()?`<button class="tile" id="inst"><span class="ic">📲</span><span><b>Installer l’application</b><small>Une icône sur l’écran d’accueil, en plein écran, utilisable hors ligne.</small></span></button>`:""}
+  ${!isInstalled()?`<button class="tile tinst" id="inst"><span class="ic">📲</span><span><b>Installer l’application</b></span></button>`:""}
   <button class="tile ${due.length?"hot":""}" id="rev" ${due.length?"":"disabled"}><span class="ic">🔁</span><span><b>${due.length?"Révisions du jour":"Aucune révision pour l’instant"}</b><small>${due.length?nb(due.length,"élément")+" à revoir avant de l’oublier":"Ce que tu as appris reviendra ici au bon moment."}</small></span></button>`;
 }
 function home(){
@@ -1914,7 +1916,7 @@ function help(){
     ["💪","S’entraîner","Pour chaque leçon : tous les mots dans les deux sens, traduire, grammaire, verbes, parler, écouter, puis le test d’entraînement."],
     ["📈","Progrès","Tes XP, ta série de jours, ton objectif quotidien, ce que tu maîtrises vraiment et une sauvegarde de ta progression."]];
   A.innerHTML=`<button class="back" id="back">← Retour</button><h2 style="margin-top:8px">Comment utiliser Deutsch Intensiv</h2>
-  <div class="panel" style="margin:12px 0;border-left:6px solid var(--sign)"><div class="row" style="align-items:flex-start"><span style="font-size:26px;flex:none;width:36px">📲</span><div class="grow"><b style="font-family:var(--disp);font-size:19px">Installer l’application</b><p class="mu" style="margin:4px 0 10px">${isInstalled()?"L’application est déjà installée sur cet appareil. Tu peux aussi l’installer sur un autre appareil : ":""}Une icône sur l’écran d’accueil, en plein écran, et l’application fonctionne hors ligne, sauf le micro. Dans Chrome, Edge ou Samsung Internet, l’installation se fait directement ; dans Safari ou Firefox, le bouton t’indique les étapes.</p><button class="btn sec instbtn">📲 Installer l’application</button></div></div></div>
+  <div class="panel" style="margin:12px 0;border-left:6px solid var(--sign)"><div class="row" style="align-items:flex-start"><span style="font-size:26px;flex:none;width:36px">📲</span><div class="grow"><button class="instbtn ilink">Installer l’application</button><p class="mu" style="margin:4px 0 0">${isInstalled()?"L’application est déjà installée sur cet appareil. Tu peux aussi l’installer sur un autre appareil : une icône":"Une icône"} sur l’écran d’accueil, en plein écran, et l’application fonctionne hors ligne, sauf le micro.</p></div></div></div>
   ${rows.map(([ic,t,d])=>`<div class="panel" style="margin:12px 0"><div class="row" style="align-items:flex-start"><span style="font-size:26px;flex:none;width:36px">${ic}</span><div class="grow"><b style="font-family:var(--disp);font-size:19px">${t}</b><p class="mu" style="margin:4px 0 0">${d}</p></div></div></div>`).join("")}<div class="panel" style="margin:12px 0;border-left:6px solid var(--sign)"><div class="row" style="align-items:flex-start"><span style="font-size:26px;flex:none;width:36px">⌨️</span><div class="grow"><b style="font-family:var(--disp);font-size:19px">Important : ajoute l’allemand à ton clavier</b><p class="mu" style="margin:4px 0 10px">Pour écrire ä, ö, ü, ß facilement et éviter que le correcteur français ne déforme tes réponses, ajoute la langue allemande dans les réglages de ton clavier.</p><button class="btn sec" id="kb">Voir comment faire, étape par étape</button></div></div></div><button class="btn" id="go">Commencer</button>`;
   $("#back").onclick=$("#go").onclick=()=>go("home");$("#kb").onclick=()=>go("kbd");
 }

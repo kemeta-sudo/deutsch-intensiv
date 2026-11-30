@@ -293,7 +293,19 @@ select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--ln);bac
 </style>
 </head>
 <body>
-<main id="app"></main>
+<main id="app"><div id="boot" style="padding:40px 8px;text-align:center;font-family:system-ui,sans-serif">
+<p style="font-size:20px;font-weight:700;margin:0 0 8px">Deutsch Intensiv</p><p id="bootmsg" style="color:#555;margin:0">Chargement de l’application…</p></div></main>
+<script>
+/* démarrage : compatibilité avec les anciens navigateurs, et un message clair si l'application ne démarre pas */
+if(!Array.prototype.flat)Array.prototype.flat=function(d){d=d===undefined?1:d;return this.reduce(function(a,x){return a.concat(Array.isArray(x)&&d>0?x.flat(d-1):x)},[])};
+if(!Array.prototype.flatMap)Array.prototype.flatMap=function(f,t){return this.map(f,t).flat(1)};
+if(!Object.fromEntries)Object.fromEntries=function(it){var o={};Array.from(it).forEach(function(p){o[p[0]]=p[1]});return o};
+window.__bootFail=function(why){var m=document.getElementById("bootmsg");if(!m)return;
+  m.innerHTML="L’application n’a pas pu démarrer sur ce navigateur.<br><br>1. Mets à jour <b>Google Chrome</b> (Play Store ou App Store), puis rouvre le lien.<br>2. Si le lien a été ouvert depuis WhatsApp ou Facebook, touche ⋮ puis « Ouvrir dans Chrome ».<br>3. Sinon, essaie avec une autre connexion (Wi-Fi ou autres données mobiles).<br><br><small style='color:#888'>Détail : "+String(why||"").slice(0,120).replace(/</g,"&lt;")+"</small>"};
+window.addEventListener("error",function(e){if(!window.__booted)window.__bootFail(e&&e.message)});
+setTimeout(function(){var m=document.getElementById("bootmsg");if(!window.__booted&&m&&!/pas pu/.test(m.textContent))m.innerHTML="Chargement de l’application…<br><br><small>La connexion semble lente : patiente encore un peu. Si rien ne s’affiche, essaie avec le Wi-Fi ou d’autres données mobiles.</small>"},15000);
+setTimeout(function(){if(!window.__booted)window.__bootFail("démarrage trop long")},60000);
+</script>
 <div id="foot"></div>
 <nav id="nav" aria-label="Navigation principale">
   <button data-v="home">Apprendre</button>
@@ -2010,7 +2022,7 @@ function showFree(ex,cb){
   F.innerHTML=`<div class="ft"><div class="in"><button class="btn" id="ck" disabled>Vérifier</button></div></div>`;
   const ti=$("#ti"),ck=$("#ck");let retried=false;
   ti.oninput=()=>{ck.disabled=!ti.value.trim();ti.dataset.voice=""};
-  $$(".keys button").forEach(b=>b.onclick=()=>{const s=ti.selectionStart??ti.value.length,e=ti.selectionEnd??s;ti.value=ti.value.slice(0,s)+b.dataset.k+ti.value.slice(e);ti.focus();ti.setSelectionRange(s+1,s+1);ck.disabled=false});
+  $$(".keys button").forEach(b=>b.onclick=()=>{const s=ti.selectionStart!=null?ti.selectionStart:ti.value.length,e=ti.selectionEnd!=null?ti.selectionEnd:s;ti.value=ti.value.slice(0,s)+b.dataset.k+ti.value.slice(e);ti.focus();ti.setSelectionRange(s+1,s+1);ck.disabled=false});
   micBind(ti,ck,de?"de":"fr",de?it.de:null,true,long);
   ck.onclick=()=>{
     const v=ti.value.trim();if(!v||ti.disabled)return;const voice=ti.dataset.voice==="1";let score,ok;
@@ -2407,7 +2419,7 @@ function showEx(ex,cb){
       },ex.fr?null:ex.ans,ex.fr?"fr":"de");
     };
   }
-  $$(".keys button").forEach(b=>b.onclick=()=>{const s=ti.selectionStart??ti.value.length,e=ti.selectionEnd??s;ti.value=ti.value.slice(0,s)+b.dataset.k+ti.value.slice(e);ti.focus();ti.setSelectionRange(s+1,s+1);ck.disabled=false});
+  $$(".keys button").forEach(b=>b.onclick=()=>{const s=ti.selectionStart!=null?ti.selectionStart:ti.value.length,e=ti.selectionEnd!=null?ti.selectionEnd:s;ti.value=ti.value.slice(0,s)+b.dataset.k+ti.value.slice(e);ti.focus();ti.setSelectionRange(s+1,s+1);ck.disabled=false});
   const check=()=>{if(!ti.value.trim()||ti.disabled)return;const j=ex.judge?ex.judge(ti.value):ex.fr?(judgeFr(ti.value,ex.it)?"ok":"no"):judge(ti.value,ex.ans,ex.lenient||ti.dataset.voice==="1");
     if(j!=="ok"&&j!=="no"&&!retried){retried=true;sfx("near");$("#hint").innerHTML=`<p class="hint" role="alert">${NEAR[j]}</p>`;ti.classList.remove("shake");void ti.offsetWidth;ti.classList.add("shake");ti.focus();return}
     ti.disabled=true;ex._near=j!=="ok"&&j!=="no";feedback(j==="ok",ex,cb)};
@@ -2606,7 +2618,7 @@ if(SOLO){
   if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol))window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 }
-go("home");initCloud();
+go("home");window.__booted=true;initCloud();
 </script>
 </body>
 </html>

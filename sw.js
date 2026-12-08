@@ -1,6 +1,6 @@
-/* Deutsch Intensiv : fonctionnement hors ligne. Version 202611301911 */
+/* Deutsch Intensiv : fonctionnement hors ligne. Version 202612081724 */
 const V="deutsch-intensiv-v1";
-const AV="deutsch-intensiv-voix-v1"; /* les voix enregistrées : gardées d'une mise à jour à l'autre */
+const AV="deutsch-intensiv-voix-v2"; /* les voix enregistrées : gardées d'une mise à jour à l'autre */
 const CORE=["./","index.html","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==AV).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

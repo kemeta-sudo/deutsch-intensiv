@@ -3112,7 +3112,7 @@ let VIEW="home",ARG=null,RUN=null,T=null;
 const VIEWS={home,unit,lesson,train,words,trad,progress,help,kbd,eco,pro,gra,vrb,vlist};
 const TAB={home:"home",unit:"home",lesson:"home",train:"train",words:"train",trad:"train",progress:"progress",help:"home",kbd:"home",eco:"train",pro:"train",gra:"train",vrb:"train",vlist:"train"};
 /* historique du téléphone : chaque page ouverte par un toucher ajoute une étape, la touche retour remonte d'une étape */
-let NAVD=0,INPOP=false;
+let NAVD=0,INPOP=false,BACKARM=false,XQUIT=false;
 const navPush=()=>{if(!SOLO)return;try{history.pushState({di:"n",d:NAVD+1},"");NAVD++}catch(e){}};
 const userAct=()=>!navigator.userActivation||navigator.userActivation.isActive;
 function go(v,arg){
@@ -3590,10 +3590,17 @@ function help(){
 let backArm=0;
 const TQ=[];let tBusy=false;
 function toast(t,snd){TQ.push([t,snd]);if(!tBusy)tNext()}
-function tNext(){const x=TQ.shift();if(!x){tBusy=false;return}tBusy=true;let e=$("#toast");if(!e){e=document.createElement("div");e.id="toast";e.setAttribute("role","status");document.body.appendChild(e)}e.textContent=x[0];e.className="show";if(x[1])sfx(x[1]);setTimeout(()=>{e.className="";setTimeout(tNext,260)},2600)}
+let tT1=0,tT2=0;
+function tNext(){const x=TQ.shift();if(!x){tBusy=false;return}tBusy=true;let e=$("#toast");if(!e){e=document.createElement("div");e.id="toast";e.setAttribute("role","status");document.body.appendChild(e)}e.textContent=x[0];e.className="show";if(x[1])sfx(x[1]);tT1=setTimeout(()=>{e.className="";tT2=setTimeout(tNext,260)},2600)}
+/* message urgent (touche Retour) : remplace tout de suite ce qui est affiché */
+function toastNow(t){TQ.length=0;clearTimeout(tT1);clearTimeout(tT2);TQ.push([t]);tNext()}
 function goBack(){
-  if(T){const x=$("#x");if(x){x.click()}else{clearInterval(T.tick);T=null;go("home")}return true} /* test : comme la croix (« Quitter ? », puis quitter) */
-  if(RUN){quit();return true}
+  /* série ou test : un premier appui prévient, le second quitte (la croix d'une série, elle, quitte tout de suite) */
+  if(RUN||T){
+    if(RUN&&XQUIT){XQUIT=false;BACKARM=false;quit();return true}
+    if(!BACKARM){BACKARM=true;toastNow(T?(deOnly()?"Drücke noch einmal auf Zurück, um den Test zu beenden.":"Appuie encore sur Retour pour quitter le test"):"Appuie encore sur Retour pour quitter la série");return true}
+    BACKARM=false;if(T){stopLines();clearInterval(T.tick);T=null;go("home")}else quit();return true;
+  }
   const b=$("#back")||$("#up")||$("#hm");if(b){b.click();return true}
   if(VIEW!=="home"){go("home");return true}
   return false;
@@ -3909,7 +3916,7 @@ function practice(L,mode){
 }
 
 /* ---------- déroulé d'une série ---------- */
-function run(q,o){if(!INPOP&&userAct())navPush();RUN=Object.assign({q,done:0,first:0,miss:0,acq:0,xp:0,combo:0,tot0:q.length},o);if(RUN.u)RUN.full0=pct(RUN.u.items)>=100;NAV.hidden=true;nextCard()}
+function run(q,o){BACKARM=false;if(!INPOP&&userAct()){navPush();navPush()}RUN=Object.assign({q,done:0,first:0,miss:0,acq:0,xp:0,combo:0,tot0:q.length},o);if(RUN.u)RUN.full0=pct(RUN.u.items)>=100;NAV.hidden=true;nextCard()}
 function quit(){const b=RUN&&RUN.back||["home"];stopListening();hush();stopLines();save();go(b[0],b[1])}
 function topBar(){const p=RUN.done/(RUN.done+RUN.q.length+1)*100;const L=RUN.L||(RUN.u&&RUN.u.L);return`<div class="top" style="${L?L.css:""}"><button class="x" id="x" aria-label="Quitter">✕</button><div class="bar"><i style="width:${p}%"></i></div><span class="cnt">⭐ ${RUN.xp}</span></div>`}
 function later(card,gap){RUN.q.splice(Math.min(RUN.q.length,gap),0,card)}
@@ -4217,7 +4224,7 @@ function testIntro(L,mode){if(!INPOP&&userAct())navPush();
   $("#back").onclick=()=>go(from==="unit"||from==="trad"||from==="words"?"home":from);$("#go").onclick=()=>startTest(L,mode);
 }
 function startTest(L,mode){
-  if(userAct()){navPush();navPush()} /* deux étapes : « Quitter ? », puis quitter */
+  BACKARM=false;if(userAct()){navPush();navPush()} /* deux étapes : le message, puis quitter */
   T={L,mode,auf:[],ans:[],lis:[],i:0,end:Date.now()+(mode==="full"?30:15)*6e4,tick:null};
   T.auf=buildTest(L,mode);T.ans=T.auf.map(a=>a.items.map(()=>null));T.lis=T.auf.map(()=>({n:0}));
   T.tick=setInterval(()=>{if(!T)return;const el=$("#tm0"),left=Math.max(0,T.end-Date.now());if(el)el.textContent=Math.floor(left/6e4)+":"+String(Math.floor(left/1e3)%60).padStart(2,"0");if(left<=0)finishTest()},500);
@@ -4253,7 +4260,11 @@ if(SOLO){
       const root=VIEW==="home"&&S.nav.at==="lv"&&!RUN&&!T;if((!ok||root)&&NAVD>0){skip=true;const n=NAVD;NAVD=0;history.go(-n)}}); /* premier écran : on revient au début de l'historique, la touche retour suivante ferme l'application */
     /* la flèche ← de la page et la croix d'une série passent par l'historique, pour que la touche retour reste en phase */
     /* l'application peut rouvrir sur la liste des leçons : au premier toucher, l'historique reçoit les étapes du dessus (modules, niveaux) */
-    document.addEventListener("click",ev=>{if(INPOP)return;if(VIEW==="home"&&!RUN&&!T&&userAct()){const want={md:1,ls:2}[S.nav.at]||0;while(NAVD<want)navPush()}if(!NAVD)return;const b=ev.target.closest("#back,#up"+(RUN&&!T?",#x":""));if(!b)return;ev.preventDefault();ev.stopImmediatePropagation();history.back()},true);
+    document.addEventListener("click",ev=>{if(INPOP)return;
+      /* on continue la série après le message : la demande est oubliée et l'étape est rendue à l'historique */
+      if((RUN||T)&&BACKARM&&userAct()&&!ev.target.closest("#x")){BACKARM=false;navPush()}
+      if(VIEW==="home"&&!RUN&&!T&&userAct()){const want={md:1,ls:2}[S.nav.at]||0;while(NAVD<want)navPush()}if(!NAVD)return;const b=ev.target.closest("#back,#up"+(RUN&&!T?",#x":""));if(!b)return;ev.preventDefault();ev.stopImmediatePropagation();
+      if(b.id==="x"){const n=Math.min(NAVD,BACKARM?1:2);NAVD-=n-1;XQUIT=true;history.go(-n)}else history.back()},true);
   }catch(e){}
   /* le navigateur propose l'installation : l'application n'est donc pas installée */
   window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();INSTALL=e;if(S.set.inst){S.set.inst=0;save()}if((VIEW==="home"||VIEW==="help")&&!RUN&&!T)go(VIEW)});

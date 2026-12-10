@@ -1,4 +1,4 @@
-/* Deutsch Intensiv : fonctionnement hors ligne. Version 202612102240 */
+/* Deutsch Intensiv : fonctionnement hors ligne. Version 202612102330 */
 const V="deutsch-intensiv-v1";
 const AV="deutsch-intensiv-voix-v3"; /* les voix enregistrées : gardées d'une mise à jour à l'autre */
 const CORE=["./","index.html","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png"];

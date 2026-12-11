@@ -122,7 +122,6 @@ table.fam td{padding:4px 16px 4px 0;white-space:normal}table.fam td:first-child{
 .lh .lt small{color:var(--mu);font-size:14.5px}
 .chev{color:var(--mu);font-size:20px}
 .lb{padding:0 14px 16px}
-body[data-v="train"] .lb{padding:0 9px 12px}body[data-v="train"] .tiles{gap:8px}
 .path{list-style:none;margin:4px 0 0;padding:0;position:relative}
 .path::before{content:"";position:absolute;left:27px;top:24px;bottom:24px;width:3px;background:var(--ln)}
 .u{position:relative;display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:7px 0}
@@ -316,8 +315,7 @@ body[data-v="train"] .tiles,body[data-v="words"] .tiles,body[data-v="trad"] .til
 body[data-v="train"] .tiles .tile,body[data-v="words"] .tiles .tile,body[data-v="trad"] .tiles .tile,body[data-v="gra"] .tiles .tile,body[data-v="vrb"] .tiles .tile,body[data-v="vlist"] .tiles .tile,body[data-v="pro"] .tiles .tile,body[data-v="eco"] .tiles .tile{padding:13px 9px;gap:6px}body[data-v="train"] .tiles .tile .ic,body[data-v="words"] .tiles .tile .ic,body[data-v="trad"] .tiles .tile .ic,body[data-v="gra"] .tiles .tile .ic,body[data-v="vrb"] .tiles .tile .ic,body[data-v="vlist"] .tiles .tile .ic,body[data-v="pro"] .tiles .tile .ic,body[data-v="eco"] .tiles .tile .ic{font-size:23px;width:26px}
 body[data-v="train"] .tiles .tile b,body[data-v="words"] .tiles .tile b,body[data-v="trad"] .tiles .tile b,body[data-v="gra"] .tiles .tile b,body[data-v="vrb"] .tiles .tile b,body[data-v="vlist"] .tiles .tile b,body[data-v="pro"] .tiles .tile b,body[data-v="eco"] .tiles .tile b{font-size:17.5px;overflow-wrap:anywhere;hyphens:auto}body[data-v="train"] .tiles .tile small,body[data-v="words"] .tiles .tile small,body[data-v="trad"] .tiles .tile small,body[data-v="gra"] .tiles .tile small,body[data-v="vrb"] .tiles .tile small,body[data-v="vlist"] .tiles .tile small,body[data-v="pro"] .tiles .tile small,body[data-v="eco"] .tiles .tile small{font-size:15.5px;overflow-wrap:anywhere}
 /* page S’entraîner : boutons des ateliers plus grands et plus lisibles */
-/* page S'entraîner : ateliers plus grands, icône au-dessus du titre pour laisser toute la largeur au texte */
-body[data-v="train"] .tiles .tile{min-height:176px;padding:16px 8px 14px;gap:6px;flex-direction:column;align-items:flex-start;justify-content:flex-start}body[data-v="train"] .tiles .tile .ic{font-size:34px;width:auto;text-align:left}body[data-v="train"] .tiles .tile b{font-size:clamp(21px,6.4vw,30px);letter-spacing:-.02em;line-height:1.08;hyphens:manual;-webkit-hyphens:manual;overflow-wrap:normal;word-break:normal}body[data-v="train"] .tiles .tile small{font-size:clamp(17px,4.9vw,20px);line-height:1.25;margin-top:4px}
+body[data-v="train"] .tiles .tile{min-height:152px;padding:18px 10px;gap:7px}body[data-v="train"] .tiles .tile .ic{font-size:33px;width:34px}body[data-v="train"] .tiles .tile b{font-size:28.5px;line-height:1.1;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}body[data-v="train"] .tiles .tile small{font-size:17.5px}
 </style>
 </head>
 <body>
@@ -3229,7 +3227,7 @@ function lesson(id){
 }
 
 /* ---------- S'entraîner : révisions et ateliers ---------- */
-const MODES=[["tr","🔄","Traduire","phrases et textes"],["gra","⚙️","Grammaire","compléter, choisir, ordonner"],["vrb","🔤","Verbes","temps et conjugaison"],["pro","🎤","Parler","mots, phrases, textes"],["eco","🎧","Écouter","dialogues, annonces, textes"],["tst","🏁","Test d’entraî\u00ADnement","version courte"]];
+const MODES=[["tr","🔄","Traduire","phrases et textes"],["gra","⚙️","Grammaire","compléter, choisir, ordonner"],["vrb","🔤","Verbes","temps et conjugaison"],["pro","🎤","Parler","mots, phrases, textes"],["eco","🎧","Écouter","dialogues, annonces, textes"],["tst","🏁","Test d’entraînement","version courte"]];
 function train(){
   const due=dueItems(),weak=weakItems(),LV=curLevel(),m=curMod(),ls=lessonsOf(LV.id,m.n);
   /* la leçon choisie : celle qu'on a touchée, sinon la première pas encore terminée */
@@ -3249,13 +3247,7 @@ function train(){
   $$("[data-tl]").forEach(b=>b.onclick=()=>keep(()=>{S.topen=b.dataset.tl}));
   $$("[data-w]").forEach(b=>b.onclick=()=>go("words",b.dataset.w));
   $$("[data-p]").forEach(b=>b.onclick=()=>{const [id,k]=b.dataset.p.split("|"),L=LESSONS.find(x=>x.id===id);k==="tst"?testIntro(L,"train"):k==="tr"?go("trad",id):go(k,id)});
-  fitTiles();
 }
-/* titres des ateliers : la plus grande taille possible (jusqu'à 34 px) sans couper un mot */
-function fitTiles(){const bs=$$('body[data-v="train"] .tiles .tile b');if(!bs.length)return;let f=34;
-  const over=()=>bs.some(b=>{const t=b.closest(".tile").getBoundingClientRect(),r=b.getBoundingClientRect();return r.right>t.right-8||b.scrollWidth>b.clientWidth+1});
-  bs.forEach(b=>b.style.fontSize=f+"px");while(f>20&&over()){f-=.5;bs.forEach(b=>b.style.fontSize=f+"px")}}
-window.addEventListener("resize",()=>{if(VIEW==="train")fitTiles()});
 /* ---------- atelier Écouter : les documents sonores de la leçon, rangés par famille ---------- */
 /* rubriques de détails propres à la leçon (nombres, prix, heures…) ; certaines tirent leurs documents d'une réserve */
 const zCats=L=>L.zc?L.zc.map(c=>({c:c.slice(0,4),bank:c[4]})):[{c:L.zt?["z",L.zt[0],L.zt[1],L.zt[2]]:HCAT[3]}];
